@@ -1,681 +1,161 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Habit Tracker | لوکس</title>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700&display=swap" rel="stylesheet">
-    
-    <!-- استایل‌ها (CSS) -->
-    <style>
-        :root {
-            --bg-dark: #121212;
-            --bg-card-dark: #1e1e1e;
-            --text-dark: #f5f5f5;
-            --text-muted-dark: #a0a0a0;
-            --accent-gold: #d4af37;
-            --accent-green: #2e7d32;
-
-            --bg-light: #fdfbf7;
-            --bg-card-light: #ffffff;
-            --text-light: #2c3e50;
-            --text-muted-light: #7f8c8d;
-            --shadow-light: 0 4px 15px rgba(0,0,0,0.05);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Vazirmatn', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-dark);
-            transition: background-color 0.3s, color 0.3s;
-            padding-bottom: 80px; /* فضا برای نوار پایین */
-            overflow-x: hidden;
-        }
-
-        /* تم روشن */
-        body.light-mode {
-            background-color: var(--bg-light);
-            color: var(--text-light);
-        }
-
-        /* هدر برنامه */
-        header {
-            padding: 20px;
-            text-align: center;
-            background: linear-gradient(180deg, rgba(212,175,55,0.1) 0%, rgba(0,0,0,0) 100%);
-        }
-
-        .quote-box {
-            font-size: 0.95rem;
-            color: var(--accent-gold);
-            margin-bottom: 10px;
-            font-style: italic;
-            font-weight: 300;
-        }
-
-        /* نوار ناوبری پایین */
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background: rgba(30, 30, 30, 0.85);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            display: flex;
-            justify-content: space-around;
-            padding: 12px 0;
-            border-top: 1px solid rgba(255,255,255,0.1);
-            z-index: 100;
-        }
-
-        body.light-mode .bottom-nav {
-            background: rgba(255, 255, 255, 0.85);
-            border-top: 1px solid rgba(0,0,0,0.05);
-        }
-
-        .nav-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted-dark);
-            font-size: 0.75rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 5px;
-            transition: all 0.3s;
-        }
-
-        body.light-mode .nav-btn { color: var(--text-muted-light); }
-
-        .nav-btn.active {
-            color: var(--accent-gold);
-            transform: translateY(-3px);
-        }
-
-        .nav-icon { font-size: 1.3rem; }
-
-        /* بخش‌های اصلی (تب‌ها) */
-        .tab-content {
-            display: none;
-            padding: 15px;
-            animation: fadeIn 0.4s ease;
-        }
-
-        .tab-content.active { display: block; }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .card {
-            background-color: var(--bg-card-dark);
-            border-radius: 16px;
-            padding: 20px;
-            margin-bottom: 15px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-            border: 1px solid rgba(255,255,255,0.05);
-        }
-
-        body.light-mode .card {
-            background-color: var(--bg-card-light);
-            box-shadow: var(--shadow-light);
-            border: 1px solid rgba(0,0,0,0.05);
-        }
-
-        /* تب امروز */
-        .habit-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-        }
-        
-        body.light-mode .habit-item { border-bottom: 1px solid rgba(0,0,0,0.05); }
-        .habit-item:last-child { border-bottom: none; }
-
-        .habit-info { flex: 1; margin-right: 15px; }
-        .habit-title { font-weight: 700; margin-bottom: 5px; }
-        .habit-inputs { display: flex; gap: 10px; margin-top: 5px; }
-        
-        .habit-inputs input {
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
-            color: inherit;
-            padding: 5px 10px;
-            border-radius: 8px;
-            font-family: inherit;
-            font-size: 0.8rem;
-        }
-        body.light-mode .habit-inputs input { background: #f0f0f0; border-color: #ddd; }
-
-        .check-btn {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            border: 2px solid var(--accent-gold);
-            background: transparent;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
-        }
-
-        .check-btn.checked {
-            background: var(--accent-gold);
-            color: #000;
-            font-weight: bold;
-        }
-
-        /* تب اهداف */
-        .goal-card {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .goal-header {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-        .goal-img-container {
-            width: 60px;
-            height: 60px;
-            border-radius: 12px;
-            background: rgba(255,255,255,0.1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            position: relative;
-        }
-        .goal-img-container img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        .upload-btn {
-            position: absolute;
-            bottom: 0;
-            background: rgba(0,0,0,0.7);
-            color: white;
-            width: 100%;
-            text-align: center;
-            font-size: 0.6rem;
-            padding: 2px 0;
-            cursor: pointer;
-        }
-        .goal-progress-bar {
-            width: 100%;
-            height: 8px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 4px;
-            overflow: hidden;
-        }
-        .goal-progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--accent-green), var(--accent-gold));
-            width: 0%; /* به صورت داینامیک تغییر می‌کند */
-            transition: width 1s ease-in-out;
-        }
-
-        /* تب ژورنال */
-        .journal-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 5px;
-            margin-top: 15px;
-            text-align: center;
-        }
-        .journal-day {
-            padding: 8px 0;
-            background: rgba(255,255,255,0.05);
-            border-radius: 8px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            position: relative;
-        }
-        .journal-day.has-entry::after {
-            content: '';
-            position: absolute;
-            bottom: 4px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 4px;
-            height: 4px;
-            background: var(--accent-gold);
-            border-radius: 50%;
-        }
-        .journal-questions textarea {
-            width: 100%;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 8px;
-            padding: 10px;
-            color: inherit;
-            font-family: inherit;
-            margin-bottom: 10px;
-            resize: vertical;
-            min-height: 60px;
-        }
-
-        /* تنظیمات */
-        .toggle-switch {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-        }
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 46px;
-            height: 24px;
-        }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-color: #555;
-            transition: .4s;
-            border-radius: 24px;
-        }
-        .slider:before {
-            position: absolute;
-            content: "";
-            height: 18px;
-            width: 18px;
-            left: 3px;
-            bottom: 3px;
-            background-color: white;
-            transition: .4s;
-            border-radius: 50%;
-        }
-        input:checked + .slider { background-color: var(--accent-gold); }
-        input:checked + .slider:before { transform: translateX(22px); }
-
-        /* نمودارها و آمار */
-        .chart-container {
-            width: 100%;
-            height: 150px;
-            display: flex;
-            align-items: flex-end;
-            gap: 5px;
-            margin-top: 20px;
-            padding-bottom: 20px;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-        .bar {
-            flex: 1;
-            background: var(--accent-green);
-            border-radius: 4px 4px 0 0;
-            position: relative;
-            transition: height 0.5s;
-        }
-        .bar:hover { background: var(--accent-gold); }
-        
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>سیستم رشد شخصی من</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#101713;--card:#1a241e;--card2:#202d25;--text:#f2f5f1;--muted:#a9b5ac;--gold:#d8b45a;--green:#3c9b68;--line:#34443a;--red:#e16d68}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Vazirmatn,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);padding-bottom:88px;transition:.25s}
+body.light{--bg:#f4f3ed;--card:#fff;--card2:#f1f3ed;--text:#243329;--muted:#718076;--line:#e1e6df;--gold:#9c7621;--green:#278451}
+header{padding:22px 16px 18px;text-align:center;background:linear-gradient(180deg,#c7a34b18,transparent)}
+header h1{font-size:1.35rem;color:var(--gold);font-weight:800}
+header p{font-size:.78rem;color:var(--muted);margin-top:5px}
+#dailyQuote{font-size:.8rem;color:var(--gold);margin-bottom:10px}
+main{padding:12px;max-width:760px;margin:auto}
+.tab{display:none;animation:fade .2s}.tab.active{display:block}@keyframes fade{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px;box-shadow:0 5px 18px #00000012}
+h2{font-size:1rem;color:var(--gold);margin-bottom:12px}
+h3{font-size:.93rem;margin-bottom:8px}
+.small{font-size:.75rem;color:var(--muted)}
+.row{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}
+input,textarea,select{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px;font-size:.82rem;width:100%;outline:none}
+textarea{resize:vertical;min-height:70px;line-height:1.8}
+button{cursor:pointer;border:0;font-family:inherit}
+.btn{padding:9px 13px;border-radius:9px;background:var(--gold);color:#17170f;font-weight:700;font-size:.78rem}
+.btn.secondary{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--red);border:1px solid var(--red)}
+.btn.smallbtn{padding:6px 9px;font-size:.72rem}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--card2);border-radius:12px;padding:11px 7px;text-align:center}
+.stat strong{display:block;font-size:1.2rem;color:var(--gold)}.stat span{font-size:.68rem;color:var(--muted)}
+.progress{height:9px;background:var(--card2);border-radius:10px;overflow:hidden;margin-top:8px}.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:10px}
+.habit{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;padding:13px 0;border-bottom:1px solid var(--line);align-items:start}.habit:last-child{border:0}
+.check{width:30px;height:30px;border:2px solid var(--gold);border-radius:9px;background:transparent;color:#101713;font-size:1rem;font-weight:800}.check.done{background:var(--gold)}
+.habit-title{font-size:.9rem;font-weight:700;margin:2px 0 8px}
+.habit-fields{display:grid;grid-template-columns:82px minmax(0,1fr);gap:7px}.habit-fields input{min-width:0;padding:7px 8px;font-size:.74rem}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.bar-chart{height:150px;display:flex;align-items:flex-end;gap:7px;padding:8px 2px 24px;border-bottom:1px solid var(--line)}
+.bar-wrap{height:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0}
+.bar{width:100%;max-width:34px;background:linear-gradient(180deg,var(--gold),var(--green));border-radius:6px 6px 2px 2px;min-height:2px;position:relative}
+.bar-label{font-size:.62rem;color:var(--muted);white-space:nowrap}.bar-value{font-size:.62rem;color:var(--gold)}
+.habit-progress{padding:10px 0;border-bottom:1px solid var(--line)}.habit-progress:last-child{border:0}
+.goal{display:flex;gap:12px;align-items:flex-start}.goal-img{width:66px;height:66px;flex-shrink:0;border-radius:12px;object-fit:cover;background:var(--card2);display:grid;place-items:center;color:var(--muted);font-size:.7rem}
+.goal-body{flex:1;min-width:0}.goal-body h3{margin:0 0 5px}.goal-meta{font-size:.7rem;color:var(--muted);margin-top:6px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.form-grid .full{grid-column:1/-1}
+.goal-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
+.dayname,.day{padding:8px 0;text-align:center;font-size:.73rem;border-radius:8px}.dayname{color:var(--muted);font-weight:700}.day{background:var(--card2);border:1px solid transparent;min-height:35px}.day.selected{border-color:var(--gold);color:var(--gold)}.day.has-entry:after{content:"";display:block;width:4px;height:4px;border-radius:50%;background:var(--gold);margin:2px auto 0}.day.today{background:#d8b45a24}
+.question{margin:12px 0}.question label{display:block;font-size:.78rem;margin-bottom:6px;color:var(--muted)}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#17221deF;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:9px 2px calc(9px + env(safe-area-inset-bottom));z-index:10}
+body.light .bottom-nav{background:#ffffffed}.nav{background:none;color:var(--muted);font-size:.68rem;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:17%}.nav b{font-size:1.2rem}.nav.active{color:var(--gold)}
+.empty{padding:18px;text-align:center;color:var(--muted);font-size:.8rem}
+@media(min-width:600px){main{padding:20px}.habit-fields{grid-template-columns:95px minmax(0,1fr)}}
+</style>
 </head>
 <body>
-
-    <header>
-        <div class="quote-box" id="dailyQuote">در حال بارگذاری جمله انگیزشی...</div>
-        <h2 style="font-weight: 700; font-size: 1.2rem;">برنامه رشد شخصی من</h2>
-    </header>
-
-    <!-- ================= تب امروز ================= -->
-    <section id="tab-today" class="tab-content active">
-        <div class="card">
-            <h3 style="color: var(--accent-gold); margin-bottom: 15px;">عادت‌های امروز</h3>
-            <div id="habitsList"></div>
-        </div>
-    </section>
-
-    <!-- ================= تب آمار ================= -->
-    <section id="tab-stats" class="tab-content">
-        <div class="card">
-            <h3 style="color: var(--accent-gold); margin-bottom: 10px;">روند ۷ روز اخیر</h3>
-            <!-- نمودار ساده ستونی -->
-            <div class="chart-container" id="weeklyChart"></div>
-            <p style="text-align: center; font-size: 0.8rem; color: var(--text-muted-dark);">درصد موفقیت روزانه</p>
-        </div>
-        <div class="card">
-            <h3 style="color: var(--accent-gold); margin-bottom: 10px;">پیشرفت مجزا</h3>
-            <div id="individualProgress"></div>
-        </div>
-    </section>
-
-    <!-- ================= تب اهداف ================= -->
-    <section id="tab-goals" class="tab-content">
-        <h3 style="color: var(--accent-gold); margin-bottom: 15px;">اهداف بی‌پایان من</h3>
-        <div id="goalsList"></div>
-    </section>
-
-    <!-- ================= تب ژورنال ================= -->
-    <section id="tab-journal" class="tab-content">
-        <div class="card">
-            <h3 style="color: var(--accent-gold); margin-bottom: 10px;">تقویم ژورنال</h3>
-            <div class="journal-grid" id="journalCalendar"></div>
-        </div>
-        <div class="card">
-            <h3 style="color: var(--accent-gold); margin-bottom: 10px;">دفترچه امروز</h3>
-            <div class="journal-questions">
-                <label style="font-size: 0.85rem; margin-bottom: 5px; display: block;">صبح: روی چه چیزی تمرکز کنم؟</label>
-                <textarea id="j-morning"></textarea>
-                <label style="font-size: 0.85rem; margin-bottom: 5px; display: block;">شب: امروز چه چیزی خوب پیش رفت؟</label>
-                <textarea id="j-evening"></textarea>
-                <button onclick="saveJournal()" style="width: 100%; padding: 10px; background: var(--accent-gold); border: none; border-radius: 8px; font-weight: bold; color: #000; margin-top: 10px; cursor: pointer;">ذخیره ژورنال</button>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================= تب تنظیمات ================= -->
-    <section id="tab-settings" class="tab-content">
-        <div class="card">
-            <h3 style="color: var(--accent-gold); margin-bottom: 15px;">تنظیمات</h3>
-            <div class="toggle-switch">
-                <span>تم روشن (Luxury Light)</span>
-                <label class="switch">
-                    <input type="checkbox" id="themeToggle" onchange="toggleTheme()">
-                    <span class="slider"></span>
-                </label>
-            </div>
-            <button onclick="exportData()" style="width: 100%; padding: 12px; background: var(--accent-green); color: white; border: none; border-radius: 8px; font-weight: bold; margin-top: 15px; cursor: pointer;">پشتیبان‌گیری (خروجی)</button>
-            <button onclick="resetData()" style="width: 100%; padding: 12px; background: transparent; color: #ff5252; border: 1px solid #ff5252; border-radius: 8px; font-weight: bold; margin-top: 10px; cursor: pointer;">پاک کردن همه اطلاعات</button>
-        </div>
-    </section>
-
-    <!-- نوار ناوبری پایین -->
-    <nav class="bottom-nav">
-        <button class="nav-btn active" onclick="switchTab('today', this)">
-            <span class="nav-icon">📅</span> امروز
-        </button>
-        <button class="nav-btn" onclick="switchTab('stats', this)">
-            <span class="nav-icon">📊</span> آمار
-        </button>
-        <button class="nav-btn" onclick="switchTab('goals', this)">
-            <span class="nav-icon">🎯</span> اهداف
-        </button>
-        <button class="nav-btn" onclick="switchTab('journal', this)">
-            <span class="nav-icon">📖</span> ژورنال
-        </button>
-        <button class="nav-btn" onclick="switchTab('settings', this)">
-            <span class="nav-icon">⚙️</span> تنظیمات
-        </button>
-    </nav>
-
-    <!-- منطق برنامه (JavaScript) -->
-    <script>
-        // داده‌های اولیه
-        const defaultHabits = [
-            { id: 'h1', title: 'ورزش / باشگاه' },
-            { id: 'h2', title: 'مطالعه کتاب' },
-            { id: 'h3', title: 'گوش دادن به دوره' },
-            { id: 'h4', title: 'مدیتیشن' },
-            { id: 'h5', title: 'خواب منظم' }
-        ];
-
-        const defaultGoals = [
-            { id: 'g1', title: 'بدن ورزیده و سلامتی', progress: 45, img: null },
-            { id: 'g2', title: 'ارتقای شغلی و مالی', progress: 30, img: null }
-        ];
-
-        const quotes = [
-            "موفقیت، مجموع تلاش‌های کوچکی است که هر روز تکرار می‌شوند.",
-            "تنها راه انجام کارهای عالی، عشق به کاری است که انجام می‌دهی.",
-            "کیفیت زندگی تو، کیفیت عادت‌های توست.",
-            "امروز بهترین روز برای شروع دوباره است.",
-            "تو قوی‌تر از چیزی هستی که فکر می‌کنی."
-        ];
-
-        // بارگذاری داده‌ها از حافظه (LocalStorage)
-        let appData = JSON.parse(localStorage.getItem('luxuryHabitApp')) || {
-            habits: defaultHabits,
-            goals: defaultGoals,
-            logs: {}, // { '1403-08-01': { 'h1': {checked: true, time: '30', note: 'عالی بود'} } }
-            journal: {}, // { '1403-08-01': { morning: '...', evening: '...' } }
-            theme: 'dark'
-        };
-
-        // ذخیره داده‌ها
-        function saveData() {
-            localStorage.setItem('luxuryHabitApp', JSON.stringify(appData));
-        }
-
-        // تاریخ امروز (به صورت ساده برای این نسخه)
-        function getTodayDate() {
-            const d = new Date();
-            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-        }
-
-        // تغییر تب
-        function switchTab(tabId, btn) {
-            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-            
-            document.getElementById(`tab-${tabId}`).classList.add('active');
-            btn.classList.add('active');
-
-            // بروزرسانی محتوا بر اساس تب باز شده
-            if(tabId === 'today') renderHabits();
-            if(tabId === 'stats') renderStats();
-            if(tabId === 'goals') renderGoals();
-            if(tabId === 'journal') renderJournal();
-        }
-
-        // رندر کردن عادت‌های امروز
-        function renderHabits() {
-            const container = document.getElementById('habitsList');
-            container.innerHTML = '';
-            const today = getTodayDate();
-            const todayLogs = appData.logs[today] || {};
-
-            appData.habits.forEach(habit => {
-                const log = todayLogs[habit.id] || { checked: false, time: '', note: '' };
-                
-                const div = document.createElement('div');
-                div.className = 'habit-item';
-                div.innerHTML = `
-                    <button class="check-btn ${log.checked ? 'checked' : ''}" onclick="toggleHabit('${habit.id}')">${log.checked ? '✓' : ''}</button>
-                    <div class="habit-info">
-                        <div class="habit-title">${habit.title}</div>
-                        <div class="habit-inputs">
-                            <input type="number" placeholder="دقیقه" value="${log.time}" onchange="updateHabitLog('${habit.id}', 'time', this.value)">
-                            <input type="text" placeholder="یادداشت کوتاه..." value="${log.note}" onchange="updateHabitLog('${habit.id}', 'note', this.value)">
-                        </div>
-                    </div>
-                `;
-                container.appendChild(div);
-            });
-        }
-
-        // تیک زدن عادت
-        function toggleHabit(habitId) {
-            const today = getTodayDate();
-            if (!appData.logs[today]) appData.logs[today] = {};
-            if (!appData.logs[today][habitId]) appData.logs[today][habitId] = { checked: false, time: '', note: '' };
-            
-            appData.logs[today][habitId].checked = !appData.logs[today][habitId].checked;
-            saveData();
-            renderHabits();
-        }
-
-        // ثبت زمان و یادداشت
-        function updateHabitLog(habitId, field, value) {
-            const today = getTodayDate();
-            if (!appData.logs[today]) appData.logs[today] = {};
-            if (!appData.logs[today][habitId]) appData.logs[today][habitId] = { checked: false, time: '', note: '' };
-            
-            appData.logs[today][habitId][field] = value;
-            saveData();
-        }
-
-        // رندر اهداف
-        function renderGoals() {
-            const container = document.getElementById('goalsList');
-            container.innerHTML = '';
-            appData.goals.forEach(goal => {
-                const div = document.createElement('div');
-                div.className = 'card goal-card';
-                div.innerHTML = `
-                    <div class="goal-header">
-                        <div class="goal-img-container">
-                            ${goal.img ? `<img src="${goal.img}" id="img-${goal.id}">` : `<span style="font-size: 0.7rem; color: #888;">بدون عکس</span>`}
-                            <label class="upload-btn" for="upload-${goal.id}">تغییر</label>
-                            <input type="file" id="upload-${goal.id}" accept="image/*" style="display: none;" onchange="uploadGoalImage('${goal.id}', this)">
-                        </div>
-                        <div style="flex: 1;">
-                            <h4 style="margin-bottom: 5px;">${goal.title}</h4>
-                            <div class="goal-progress-bar">
-                                <div class="goal-progress-fill" style="width: ${goal.progress}%;"></div>
-                            </div>
-                            <span style="font-size: 0.75rem; color: var(--text-muted-dark);">${goal.progress}% پیشرفت مداوم</span>
-                        </div>
-                    </div>
-                `;
-                container.appendChild(div);
-            });
-        }
-
-        // آپلود عکس برای هدف (ذخیره به صورت Base64)
-        function uploadGoalImage(goalId, input) {
-            if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const goal = appData.goals.find(g => g.id === goalId);
-                    goal.img = e.target.result;
-                    saveData();
-                    renderGoals();
-                };
-                reader.readAsDataURL(input.files[0]);
-            }
-        }
-
-        // رندر آمار
-        function renderStats() {
-            const chart = document.getElementById('weeklyChart');
-            chart.innerHTML = '';
-            // ساخت نمودار ساختگی برای نمایش
-            for(let i=0; i<7; i++) {
-                const height = Math.floor(Math.random() * 80) + 20; // درصد رندوم بین 20 تا 100
-                const bar = document.createElement('div');
-                bar.className = 'bar';
-                bar.style.height = `${height}%`;
-                bar.title = `${height}%`;
-                chart.appendChild(bar);
-            }
-
-            // پیشرفت مجزا
-            const progContainer = document.getElementById('individualProgress');
-            progContainer.innerHTML = '';
-            appData.habits.forEach(h => {
-                const percent = Math.floor(Math.random() * 50) + 50; // ساختگی
-                progContainer.innerHTML += `
-                    <div style="margin-bottom: 10px;">
-                        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 3px;">
-                            <span>${h.title}</span>
-                            <span style="color: var(--accent-gold);">${percent}%</span>
-                        </div>
-                        <div class="goal-progress-bar"><div class="goal-progress-fill" style="width: ${percent}%;"></div></div>
-                    </div>
-                `;
-            });
-        }
-
-        // رندر تقویم ژورنال
-        function renderJournal() {
-            const calendar = document.getElementById('journalCalendar');
-            calendar.innerHTML = '';
-            // ساخت یک تقویم ساده 30 روزه برای ماه جاری
-            for(let i=1; i<=30; i++) {
-                const day = document.createElement('div');
-                day.className = 'journal-day';
-                day.innerText = i;
-                // اگر برای این روز ژورنال ثبت شده بود، نقطه طلایی نشان بده
-                if(appData.journal[`2023-10-${i}`]) day.classList.add('has-entry');
-                day.onclick = () => alert('برای مشاهده یا ویرایش، متن را در کادر پایین بنویسید.');
-                calendar.appendChild(day);
-            }
-        }
-
-        // ذخیره ژورنال
-        function saveJournal() {
-            const today = getTodayDate();
-            const morning = document.getElementById('j-morning').value;
-            const evening = document.getElementById('j-evening').value;
-            appData.journal[today] = { morning, evening };
-            saveData();
-            alert('ژورنال امروز با موفقیت ذخیره شد!');
-            renderJournal();
-        }
-
-        // تغییر تم
-        function toggleTheme() {
-            const isLight = document.getElementById('themeToggle').checked;
-            if(isLight) {
-                document.body.classList.add('light-mode');
-                appData.theme = 'light';
-            } else {
-                document.body.classList.remove('light-mode');
-                appData.theme = 'dark';
-            }
-            saveData();
-        }
-
-        // پشتیبان‌گیری
-        function exportData() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData));
-            const dlAnchorElem = document.createElement('a');
-            dlAnchorElem.setAttribute("href", dataStr);
-            dlAnchorElem.setAttribute("download", "habit_backup.json");
-            dlAnchorElem.click();
-        }
-
-        // پاک کردن داده‌ها
-        function resetData() {
-            if(confirm('آیا مطمئن هستید؟ تمام اطلاعات پاک خواهد شد.')) {
-                localStorage.removeItem('luxuryHabitApp');
-                location.reload();
-            }
-        }
-
-        // شروع برنامه
-        function init() {
-            // جمله انگیزشی روز
-            const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24);
-            document.getElementById('dailyQuote').innerText = `"${quotes[dayOfYear % quotes.length]}"`;
-
-            // اعمال تم ذخیره شده
-            if(appData.theme === 'light') {
-                document.body.classList.add('light-mode');
-                document.getElementById('themeToggle').checked = true;
-            }
-
-            // پر کردن متن ژورنال امروز (اگر وجود دارد)
-            const today = getTodayDate();
-            if(appData.journal[today]) {
-                document.getElementById('j-morning').value = appData.journal[today].morning || '';
-                document.getElementById('j-evening').value = appData.journal[today].evening || '';
-            }
-
-            renderHabits();
-        }
-
-        // اجرای اولیه
-        init();
-
-    </script>
-</body>
-</html>
+<header><div id="dailyQuote"></div><h1>سیستم رشد شخصی من</h1><p id="todayLabel"></p></header>
+<main>
+<section id="today" class="tab active">
+ <div class="stats-grid">
+  <div class="stat"><strong id="todayPercent">۰٪</strong><span>موفقیت امروز</span></div>
+  <div class="stat"><strong id="doneCount">۰/۰</strong><span>فعالیت انجام‌شده</span></div>
+  <div class="stat"><strong id="todayMinutes">۰</strong><span>دقیقه ثبت‌شده</span></div>
+ </div>
+ <div class="card"><div class="section-head"><h2>فعالیت‌های امروز</h2><button class="btn smallbtn" onclick="addHabit()">+ فعالیت جدید</button></div><div class="progress"><i id="todayFill" style="width:0%"></i></div><div id="habitsList"></div></div>
+</section>
+<section id="stats" class="tab">
+ <div class="card"><h2>روند هفت روز اخیر</h2><div id="weeklyChart" class="bar-chart"></div><p class="small" style="text-align:center;margin-top:8px">درصد فعالیت‌های تکمیل‌شده در هر روز</p></div>
+ <div class="card"><h2>عملکرد این ماه</h2><div class="stats-grid"><div class="stat"><strong id="monthAverage">۰٪</strong><span>میانگین موفقیت</span></div><div class="stat"><strong id="monthDone">۰</strong><span>فعالیت تکمیل‌شده</span></div><div class="stat"><strong id="monthMinutes">۰</strong><span>دقیقه مفید</span></div></div></div>
+ <div class="card"><h2>پیشرفت اختصاصی فعالیت‌ها</h2><div id="individualProgress"></div></div>
+ <div class="card"><h2>نمودار جزئیات هر فعالیت</h2><select id="habitChartSelect" onchange="renderHabitDetail()"></select><div id="habitDetail"></div></div>
+</section>
+<section id="goals" class="tab">
+ <div class="card"><div class="section-head"><h2>اهداف من</h2><button class="btn smallbtn" onclick="showGoalForm()">+ هدف جدید</button></div><div id="goalsList"></div></div>
+ <div class="card" id="goalFormCard" style="display:none"><h2 id="goalFormTitle">ثبت هدف جدید</h2><div class="form-grid">
+ <input id="goalTitle" class="full" placeholder="عنوان هدف">
+ <textarea id="goalDescription" class="full" placeholder="توضیحات و دلیل اهمیت هدف"></textarea>
+ <input id="goalProgress" type="number" min="0" max="100" placeholder="درصد پیشرفت">
+ <input id="goalDeadline" type="date" aria-label="مهلت هدف">
+ <input id="goalImage" class="full" type="file" accept="image/*">
+ </div><div class="row" style="margin-top:10px"><button class="btn" onclick="saveGoal()">ذخیره هدف</button><button class="btn secondary" onclick="hideGoalForm()">انصراف</button></div></div>
+</section>
+<section id="journal" class="tab">
+ <div class="card"><div class="section-head"><h2>تقویم شمسی ژورنال</h2><span id="jalaliMonth" class="small"></span></div><div id="journalCalendar" class="calendar"></div><p class="small" id="selectedDateLabel" style="margin-top:10px"></p></div>
+ <div class="card"><h2>دفترچه رشد روزانه</h2><div id="journalQuestions"></div><div class="row"><button class="btn" onclick="saveJournal()">ذخیره یادداشت‌ها</button><button class="btn secondary" onclick="clearJournalForm()">پاک‌کردن کادرها</button></div></div>
+</section>
+<section id="settings" class="tab">
+ <div class="card"><h2>تنظیمات</h2><div class="row between" style="padding:10px 0"><span>حالت روشن</span><input id="themeToggle" type="checkbox" style="width:20px" onchange="toggleTheme()"></div>
+ <button class="btn" style="width:100%;margin-top:10px" onclick="exportData()">پشتیبان‌گیری از اطلاعات</button><label class="btn secondary" style="display:block;text-align:center;margin-top:9px">بازیابی نسخه پشتیبان<input type="file" accept="application/json" hidden onchange="importData(this)"></label>
+ <button class="btn danger" style="width:100%;margin-top:9px" onclick="resetData()">پاک‌کردن همه اطلاعات</button></div>
+ <div class="card"><h2>مدیریت فعالیت‌ها</h2><p class="small">برای تغییر نام یا حذف یک فعالیت از دکمه‌های کنار آن استفاده کن.</p><div id="habitManager"></div></div>
+</section>
+</main>
+<nav class="bottom-nav">
+ <button class="nav active" onclick="switchTab('today',this)"><b>☑</b>امروز</button>
+ <button class="nav" onclick="switchTab('stats',this)"><b>▥</b>آمار</button>
+ <button class="nav" onclick="switchTab('goals',this)"><b>◎</b>اهداف</button>
+ <button class="nav" onclick="switchTab('journal',this)"><b>▤</b>ژورنال</button>
+ <button class="nav" onclick="switchTab('settings',this)"><b>⚙</b>تنظیمات</button>
+</nav>
+<script>
+const DEFAULT_HABITS=[{id:'h1',title:'ورزش / باشگاه'},{id:'h2',title:'مطالعه کتاب'},{id:'h3',title:'گوش دادن به دوره'},{id:'h4',title:'مدیتیشن'},{id:'h5',title:'خواب منظم'}];
+const QUESTIONS={morning:['امروز مهم‌ترین هدف من چیست؟','امروز روی چه کاری باید تمرکز کنم؟','چه چیزی ممکن است حواسم را پرت کند؟','امروز چه رفتاری از من یک فرد قدرتمندتر می‌سازد؟','سه اولویت اصلی من چیست؟'],evening:['امروز چه دستاوردی داشتم؟','بابت چه چیزهایی سپاسگزارم؟','کجا عملکرد خوبی نداشتم؟','چه اشتباهی کردم و چه چیزی یاد گرفتم؟','آیا امروز به اهدافم نزدیک‌تر شدم؟','فردا چه چیزی را بهتر انجام می‌دهم؟','امروز از عملکرد خودم چند امتیاز می‌گیرم؟']};
+const QUOTES=['موفقیت، مجموع تلاش‌های کوچکی است که هر روز تکرار می‌شوند.','کیفیت زندگی تو، کیفیت عادت‌های توست.','انضباط، پلی میان هدف و دستاورد است.','هر روز فرصتی برای ساختن نسخه بهتر خودت است.'];
+const STORE='luxuryHabitApp';
+let data;
+try{data=JSON.parse(localStorage.getItem(STORE))||{}}catch(e){data={}}
+data.habits=data.habits||DEFAULT_HABITS;data.goals=data.goals||[];data.logs=data.logs||{};data.journal=data.journal||{};data.theme=data.theme||'dark';
+let selectedJournalKey=iso(new Date()),editingGoalId=null;
+function saveData(){localStorage.setItem(STORE,JSON.stringify(data))}
+function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function addDays(d,n){let x=new Date(d);x.setDate(x.getDate()+n);return x}
+function fa(n){return Number(n||0).toLocaleString('fa-IR')}
+function jalali(d,opts={year:'numeric',month:'long',day:'numeric'}){return new Intl.DateTimeFormat('fa-IR-u-ca-persian',opts).format(d)}
+function logFor(key,id){return (data.logs[key]||{})[id]||{checked:false,time:'',note:''}}
+function dayPercent(key){if(!data.habits.length)return 0;let logs=data.logs[key]||{};return Math.round(data.habits.filter(h=>logs[h.id]?.checked).length/data.habits.length*100)}
+function switchTab(id,btn){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));btn.classList.add('active');if(id==='stats')renderStats();if(id==='goals')renderGoals();if(id==='journal')renderJournal();if(id==='settings')renderHabitManager()}
+function renderToday(){
+ let key=iso(new Date()),logs=data.logs[key]||{},done=data.habits.filter(h=>logs[h.id]?.checked).length,mins=data.habits.reduce((s,h)=>s+Number(logs[h.id]?.time||0),0),pct=dayPercent(key);
+ document.getElementById('todayPercent').textContent=fa(pct)+'٪';document.getElementById('doneCount').textContent=fa(done)+'/'+fa(data.habits.length);document.getElementById('todayMinutes').textContent=fa(mins);document.getElementById('todayFill').style.width=pct+'%';
+ document.getElementById('habitsList').innerHTML=data.habits.map(h=>{let l=logFor(key,h.id);return `<div class="habit"><button class="check ${l.checked?'done':''}" onclick="toggleHabit('${h.id}')">${l.checked?'✓':''}</button><div><div class="habit-title">${esc(h.title)}</div><div class="habit-fields"><input type="number" min="0" inputmode="numeric" placeholder="دقیقه" value="${esc(l.time||'')}" onchange="updateLog('${h.id}','time',this.value)"><input type="text" placeholder="توضیحات فعالیت..." value="${esc(l.note||'')}" onchange="updateLog('${h.id}','note',this.value)"></div></div></div>`}).join('')||'<div class="empty">هنوز فعالیتی ثبت نشده است.</div>';
+}
+function toggleHabit(id){let k=iso(new Date());data.logs[k]=data.logs[k]||{};let l=data.logs[k][id]||{checked:false,time:'',note:''};l.checked=!l.checked;data.logs[k][id]=l;saveData();renderToday()}
+function updateLog(id,field,value){let k=iso(new Date());data.logs[k]=data.logs[k]||{};data.logs[k][id]=data.logs[k][id]||{checked:false,time:'',note:''};data.logs[k][id][field]=value;saveData();renderToday()}
+function addHabit(){let title=prompt('نام فعالیت جدید:');if(!title?.trim())return;data.habits.push({id:'h'+Date.now(),title:title.trim()});saveData();renderToday();renderHabitManager()}
+function renderHabitManager(){document.getElementById('habitManager').innerHTML=data.habits.map(h=>`<div class="row between" style="padding:9px 0;border-bottom:1px solid var(--line)"><span>${esc(h.title)}</span><span class="row"><button class="btn secondary smallbtn" onclick="renameHabit('${h.id}')">ویرایش</button><button class="btn danger smallbtn" onclick="deleteHabit('${h.id}')">حذف</button></span></div>`).join('')||'<div class="empty">فعالیتی وجود ندارد.</div>'}
+function renameHabit(id){let h=data.habits.find(x=>x.id===id),v=prompt('نام جدید فعالیت:',h.title);if(v?.trim()){h.title=v.trim();saveData();renderToday();renderHabitManager();renderStats()}}
+function deleteHabit(id){if(!confirm('این فعالیت حذف شود؟ سوابق ثبت‌شده آن نیز از گزارش‌ها کنار گذاشته می‌شود.'))return;data.habits=data.habits.filter(h=>h.id!==id);saveData();renderToday();renderHabitManager();renderStats()}
+function renderBars(el,items){el.innerHTML=items.map(x=>`<div class="bar-wrap"><span class="bar-value">${fa(x.value)}٪</span><div class="bar" style="height:${Math.max(2,x.value)}%"></div><span class="bar-label">${x.label}</span></div>`).join('')}
+function renderStats(){
+ let now=new Date(),week=[];for(let i=6;i>=0;i--){let d=addDays(now,-i);week.push({label:jalali(d,{day:'numeric'}),value:dayPercent(iso(d))})}renderBars(document.getElementById('weeklyChart'),week);
+ let monthDays=Array.from({length:30},(_,i)=>iso(addDays(now,-i))),sum=0,completed=0,minutes=0;
+ monthDays.forEach(k=>{sum+=dayPercent(k);let l=data.logs[k]||{};data.habits.forEach(h=>{if(l[h.id]?.checked)completed++;minutes+=Number(l[h.id]?.time||0)})});
+ document.getElementById('monthAverage').textContent=fa(Math.round(sum/30))+'٪';document.getElementById('monthDone').textContent=fa(completed);document.getElementById('monthMinutes').textContent=fa(minutes);
+ document.getElementById('individualProgress').innerHTML=data.habits.map(h=>{let checks=monthDays.filter(k=>data.logs[k]?.[h.id]?.checked).length,mins=monthDays.reduce((s,k)=>s+Number(data.logs[k]?.[h.id]?.time||0),0),p=Math.round(checks/30*100);return `<div class="habit-progress"><div class="row between"><b>${esc(h.title)}</b><span class="small">${fa(checks)} روز از ۳۰ روز</span></div><div class="progress"><i style="width:${p}%"></i></div><div class="small" style="margin-top:5px">مجموع زمان: ${fa(mins)} دقیقه</div></div>`}).join('')||'<div class="empty">برای نمایش آمار، ابتدا فعالیت اضافه کن.</div>';
+ let sel=document.getElementById('habitChartSelect'),old=sel.value;sel.innerHTML=data.habits.map(h=>`<option value="${h.id}">${esc(h.title)}</option>`).join('');if(data.habits.some(h=>h.id===old))sel.value=old;renderHabitDetail();
+}
+function renderHabitDetail(){let id=document.getElementById('habitChartSelect').value,h=data.habits.find(x=>x.id===id),el=document.getElementById('habitDetail');if(!h){el.innerHTML='<div class="empty">فعالیتی برای نمایش وجود ندارد.</div>';return}let now=new Date(),items=[];for(let i=6;i>=0;i--){let d=addDays(now,-i),l=logFor(iso(d),id);items.push({label:jalali(d,{day:'numeric'}),value:l.checked?100:0})}renderBars(el,items);let streak=0;for(let i=0;i<365;i++){if(logFor(iso(addDays(now,-i)),id).checked)streak++;else break}let total=items.filter(x=>x.value).length,mins=Object.keys(data.logs).reduce((s,k)=>s+Number(data.logs[k]?.[id]?.time||0),0);el.insertAdjacentHTML('beforeend',`<div class="stats-grid" style="margin-top:12px"><div class="stat"><strong>${fa(total)}/۷</strong><span>روز موفق هفته</span></div><div class="stat"><strong>${fa(streak)}</strong><span>تداوم فعلی، روز</span></div><div class="stat"><strong>${fa(mins)}</strong><span>کل دقایق ثبت‌شده</span></div></div>`)}
+function showGoalForm(id=null){editingGoalId=id;let g=data.goals.find(x=>x.id===id);document.getElementById('goalFormCard').style.display='block';document.getElementById('goalFormTitle').textContent=g?'ویرایش هدف':'ثبت هدف جدید';document.getElementById('goalTitle').value=g?.title||'';document.getElementById('goalDescription').value=g?.description||'';document.getElementById('goalProgress').value=g?.progress??0;document.getElementById('goalDeadline').value=g?.deadline||'';document.getElementById('goalImage').value='';document.getElementById('goalFormCard').scrollIntoView({behavior:'smooth'})}
+function hideGoalForm(){document.getElementById('goalFormCard').style.display='none';editingGoalId=null}
+function saveGoal(){let title=document.getElementById('goalTitle').value.trim();if(!title){alert('عنوان هدف را وارد کن.');return}let g=editingGoalId?data.goals.find(x=>x.id===editingGoalId):{id:'g'+Date.now(),img:null,createdAt:iso(new Date())};g.title=title;g.description=document.getElementById('goalDescription').value;g.progress=Math.max(0,Math.min(100,Number(document.getElementById('goalProgress').value)||0));g.deadline=document.getElementById('goalDeadline').value;let file=document.getElementById('goalImage').files[0];let finish=()=>{if(!editingGoalId)data.goals.push(g);saveData();hideGoalForm();renderGoals()};if(file){let r=new FileReader();r.onload=e=>{g.img=e.target.result;finish()};r.readAsDataURL(file)}else finish()}
+function renderGoals(){document.getElementById('goalsList').innerHTML=data.goals.map(g=>`<div class="card"><div class="goal"><div class="goal-img">${g.img?`<img src="${g.img}" style="width:100%;height:100%;object-fit:cover;border-radius:12px">`:'هدف'}</div><div class="goal-body"><h3>${esc(g.title)}</h3><div class="small">${esc(g.description||'بدون توضیحات')}</div><div class="progress"><i style="width:${g.progress}%"></i></div><div class="goal-meta">${fa(g.progress)}٪ پیشرفت ${g.deadline?' · مهلت: '+esc(g.deadline):''}</div></div></div><div class="goal-actions"><button class="btn secondary smallbtn" onclick="showGoalForm('${g.id}')">ویرایش</button><button class="btn secondary smallbtn" onclick="changeProgress('${g.id}')">به‌روزرسانی پیشرفت</button><button class="btn danger smallbtn" onclick="deleteGoal('${g.id}')">حذف</button></div></div>`).join('')||'<div class="empty">هنوز هدفی ثبت نکرده‌ای. اولین هدفت را اضافه کن.</div>'}
+function changeProgress(id){let g=data.goals.find(x=>x.id===id),v=prompt('درصد پیشرفت جدید (۰ تا ۱۰۰):',g.progress);if(v===null)return;g.progress=Math.max(0,Math.min(100,Number(v)||0));saveData();renderGoals()}
+function deleteGoal(id){if(confirm('این هدف حذف شود؟')){data.goals=data.goals.filter(x=>x.id!==id);saveData();renderGoals()}}
+function renderQuestions(){let el=document.getElementById('journalQuestions');el.innerHTML='<h3 style="color:var(--gold);margin-top:8px">☀️ مرور صبحگاهی</h3>'+QUESTIONS.morning.map((q,i)=>questionHTML('m'+i,q)).join('')+'<h3 style="color:var(--gold);margin-top:18px">🌙 مرور شبانه</h3>'+QUESTIONS.evening.map((q,i)=>questionHTML('e'+i,q)).join('')+'<div class="question"><label>امتیاز امروز من از ۱۰</label><input id="j-score" type="number" min="0" max="10" placeholder="مثلاً ۸"></div>'}
+function questionHTML(id,q){return `<div class="question"><label>${esc(q)}</label><textarea id="j-${id}" placeholder="پاسخ خود را بنویس..."></textarea></div>`}
+function renderJournal(){renderQuestions();let d=new Date(),parts=new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'numeric'}).formatToParts(d),yr=Number(parts.find(x=>x.type==='year').value),mo=Number(parts.find(x=>x.type==='month').value);document.getElementById('jalaliMonth').textContent=jalali(d,{month:'long',year:'numeric'});let start=addDays(d,-40),days=[];for(let i=0;i<55;i++){let x=addDays(start,i),p=new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'numeric'}).formatToParts(x),y=Number(p.find(z=>z.type==='year').value),m=Number(p.find(z=>z.type==='month').value);if(y===yr&&m===mo)days.push(x)}let first=days[0],offset=(first.getDay()+1)%7,html=['ش','ی','د','س','چ','پ','ج'].map(x=>`<div class="dayname">${x}</div>`).join('');for(let i=0;i<offset;i++)html+='<div></div>';days.forEach(x=>{let k=iso(x),jday=jalali(x,{day:'numeric'}),entry=data.journal[k],cls='day'+(k===selectedJournalKey?' selected':'')+(entry?' has-entry':'')+(k===iso(new Date())?' today':'');html+=`<button class="${cls}" onclick="selectJournalDay('${k}')">${jday}</button>`});document.getElementById('journalCalendar').innerHTML=html;loadJournal(selectedJournalKey)}
+function selectJournalDay(k){selectedJournalKey=k;renderJournal()}
+function loadJournal(k){let j=data.journal[k]||{};document.getElementById('selectedDateLabel').textContent='تاریخ انتخاب‌شده: '+jalali(new Date(k+'T12:00:00'));QUESTIONS.morning.forEach((q,i)=>document.getElementById('j-m'+i).value=j['m'+i]||(i===0?j.morning:'')||'');QUESTIONS.evening.forEach((q,i)=>document.getElementById('j-e'+i).value=j['e'+i]||(i===0?j.evening:'')||'');document.getElementById('j-score').value=j.score??''}
+function saveJournal(){let j={};QUESTIONS.morning.forEach((q,i)=>j['m'+i]=document.getElementById('j-m'+i).value);QUESTIONS.evening.forEach((q,i)=>j['e'+i]=document.getElementById('j-e'+i).value);j.score=document.getElementById('j-score').value;data.journal[selectedJournalKey]=j;saveData();renderJournal();alert('یادداشت‌های این روز ذخیره شد.')}
+function clearJournalForm(){if(confirm('فقط کادرهای این فرم خالی شوند؟')){document.querySelectorAll('#journalQuestions textarea,#journalQuestions input').forEach(x=>x.value='')}}
+function toggleTheme(){data.theme=document.getElementById('themeToggle').checked?'light':'dark';document.body.classList.toggle('light',data.theme==='light');saveData()}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='personal-growth-backup.json';a.click();URL.revokeObjectURL(u)}
+function importData(input){let f=input.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.habits||!x.logs)throw Error();data=x;saveData();location.reload()}catch(e){alert('فایل پشتیبان معتبر نیست.')}};r.readAsText(f)}
+function resetData(){if(confirm('همه اطلاعات و سوابق برای همیشه پاک شوند؟')){localStorage.removeItem(STORE);location.reload()}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.body.classList.toggle('light',data.theme==='light');document.getElementById('themeToggle').checked=data.theme==='light';document.getElementById('todayLabel').textContent=jalali(new Date(),{weekday:'long',year:'numeric',month:'long',day:'numeric'});document.getElementById('dailyQuote').textContent='«'+QUOTES[new Date().getDate()%QUOTES.length]+'»';renderToday();renderHabitManager();renderGoals();renderJournal();
+</script>
+</body></html>
